@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML8 Portal — Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0a0d16; --ink-2: #12161f; --ink-3: #1b202c;
+    --paper: #ffffff; --paper-dim: #99a0af;
+    --blue: #2b5ce8; --blue-dim: #1c3a8f;
+    --green: #22c55e; --amber: #d97706; --border: rgba(255,255,255,0.12);
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Archivo', sans-serif; background:var(--ink); color:var(--paper); }
+  .display{ font-family:'Archivo Black', sans-serif; text-transform:uppercase; }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* LOGIN SCREEN */
+  #loginScreen{ display:flex;
+    min-height:100vh; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 30% 20%, rgba(43,92,232,0.15), transparent 55%), var(--ink);
+  }
+  .login-card{ width:100%; max-width:380px; padding:0 20px; }
+  .login-logo{ text-align:center; margin-bottom:28px; }
+  .login-logo .m{ font-family:'Archivo Black', sans-serif; font-size:22px; }
+  .login-logo .sub{ font-family:'Space Mono', monospace; font-size:9px; letter-spacing:0.3em; color:var(--paper-dim); margin-top:4px; }
+  .login-box{ background:var(--ink-2); border:1px solid var(--border); border-radius:10px; padding:32px 28px; }
+  .login-box h2{ font-size:17px; font-weight:700; margin-bottom:6px; }
+  .login-box .sub-text{ font-size:12.5px; color:var(--paper-dim); margin-bottom:22px; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:11.5px; color:var(--paper-dim); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em; font-weight:600; }
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 13px; border:1px solid var(--border); border-radius:6px; background:var(--ink);
+    color:var(--paper); font-family:'Archivo', sans-serif; font-size:14px;
+  }
+  .field textarea{ min-height:80px; resize:vertical; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px; border-radius:6px;
+    font-weight:700; font-size:13px; cursor:pointer; border:none; text-transform:uppercase; letter-spacing:0.03em; }
+  .btn-blue{ background:var(--blue); color:#fff; width:100%; }
+  .btn-blue:hover{ background:var(--blue-dim); }
+  .login-footnote{ text-align:center; font-size:11.5px; color:var(--paper-dim); margin-top:18px; }
+
+  /* PORTAL SHELL */
+  #portalScreen{ display:none; min-height:100vh; }
+  .top-bar{
+    display:flex; justify-content:space-between; align-items:center; padding:14px 28px;
+    border-bottom:1px solid var(--border); background:var(--ink-2);
+  }
+  .top-bar .brand{ display:flex; align-items:center; gap:10px; }
+  .top-bar .brand .mark{ width:26px; height:26px; background:var(--blue); border-radius:5px; display:flex; align-items:center; justify-content:center; font-family:'Archivo Black', sans-serif; font-size:12px; }
+  .top-bar .brand .name{ font-family:'Archivo Black', sans-serif; font-size:14.5px; }
+  .top-tabs{ display:flex; gap:6px; }
+  .top-tabs button{
+    background:none; border:none; color:var(--paper-dim); font-family:'Archivo', sans-serif; font-weight:600;
+    font-size:12.5px; text-transform:uppercase; letter-spacing:0.03em; padding:8px 14px; border-radius:6px; cursor:pointer;
+  }
+  .top-tabs button.active{ background:var(--blue); color:#fff; }
+  .top-tabs button:hover:not(.active){ background:var(--ink-3); color:#fff; }
+  .user-chip{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--paper-dim); }
+  .user-chip .av{ width:26px; height:26px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+  .logout-link{ color:var(--paper-dim); font-size:12px; text-decoration:underline; cursor:pointer; margin-left:14px; }
+
+  .portal-body{ padding:32px clamp(20px,4vw,48px); max-width:1200px; margin:0 auto; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; animation:fadeIn 0.3s ease; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+  .page-title{ font-size:clamp(20px,2.6vw,28px); margin-bottom:6px; }
+  .page-sub{ color:var(--paper-dim); font-size:13.5px; margin-bottom:28px; }
+
+  /* QUICK EDIT REQUEST BAR */
+  .quick-edit{ background:var(--ink-2); border:1px solid var(--border); border-radius:10px; padding:22px; margin-bottom:32px; }
+  .quick-edit .lbl{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--paper-dim); margin-bottom:10px; }
+  .quick-edit-row{ display:flex; gap:10px; }
+  .quick-edit-row input{
+    flex:1; padding:13px 16px; border-radius:6px; border:1px solid var(--border); background:var(--ink);
+    color:var(--paper); font-family:'Archivo', sans-serif; font-size:14px;
+  }
+  .quick-edit-row button{ background:var(--blue); color:#fff; border:none; border-radius:6px; padding:0 22px; font-weight:700; font-size:13px; cursor:pointer; text-transform:uppercase; }
+  .quick-edit-row button:hover{ background:var(--blue-dim); }
+  .quick-edit .hint{ font-size:11.5px; color:var(--paper-dim); margin-top:10px; }
+
+  /* REQUEST QUEUE */
+  .req-list{ margin-top:20px; }
+  .req-row{ display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; background:var(--ink-2); }
+  .req-row .txt{ font-size:13.5px; }
+  .req-row .meta{ font-size:11px; color:var(--paper-dim); margin-top:4px; font-family:'Space Mono', monospace; }
+  .status-pill{ font-size:10.5px; font-weight:700; text-transform:uppercase; padding:5px 11px; border-radius:20px; letter-spacing:0.03em; flex-shrink:0; margin-left:14px; }
+  .status-pill.pending{ background:rgba(217,119,6,0.15); color:var(--amber); }
+  .status-pill.progress{ background:rgba(43,92,232,0.15); color:#7ba3ff; }
+  .status-pill.live{ background:rgba(34,197,94,0.15); color:var(--green); }
+
+  /* SITE CONTENT EDITOR */
+  .content-grid{ display:grid; grid-template-columns:220px 1fr; gap:24px; }
+  @media (max-width:820px){ .content-grid{ grid-template-columns:1fr; } }
+  .page-list{ display:flex; flex-direction:column; gap:4px; }
+  .page-list button{
+    text-align:left; background:none; border:none; color:var(--paper-dim); padding:10px 14px; border-radius:6px;
+    font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .page-list button.active{ background:var(--ink-2); color:#fff; }
+  .page-list button:hover:not(.active){ background:var(--ink-2); }
+  .editor-panel{ background:var(--ink-2); border:1px solid var(--border); border-radius:10px; padding:24px; }
+  .editor-panel h3{ font-size:15px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .save-row{ display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+  .btn-ghost{ background:transparent; border:1px solid var(--border); color:var(--paper); }
+  .btn-ghost:hover{ background:var(--ink-3); }
+
+  /* ANALYTICS */
+  .metric-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; margin-bottom:28px; }
+  .view-toggle{ display:inline-flex; gap:4px; background:var(--ink-2); border:1px solid var(--border); border-radius:8px; padding:4px; }
+  .view-toggle button{
+    background:none; border:none; color:var(--paper-dim); font-family:'Archivo', sans-serif; font-weight:600;
+    font-size:12.5px; padding:8px 18px; border-radius:6px; cursor:pointer;
+  }
+  .view-toggle button.active{ background:var(--blue); color:#fff; }
+  .view-toggle button:hover:not(.active){ color:#fff; }
+  .compare-select{
+    background:var(--ink-2); border:1px solid var(--border); color:var(--paper); padding:9px 14px;
+    border-radius:6px; font-family:'Archivo', sans-serif; font-size:13px; font-weight:600;
+  }
+  .metric{ background:var(--ink-2); border:1px solid var(--border); border-radius:8px; padding:18px; }
+  .metric .k{ font-family:'Space Mono', monospace; font-size:10px; color:var(--paper-dim); text-transform:uppercase; letter-spacing:0.06em; }
+  .metric .v{ font-family:'Archivo Black', sans-serif; font-size:24px; margin-top:8px; }
+  .metric .d{ font-family:'Space Mono', monospace; font-size:11px; margin-top:6px; }
+  .d.up{ color:var(--green); }
+  .top-pages{ background:var(--ink-2); border:1px solid var(--border); border-radius:10px; padding:22px; }
+  .tp-row{ display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--border); font-size:13.5px; }
+  .tp-row:first-child{ border-top:none; }
+  .tp-row .path{ font-family:'Space Mono', monospace; color:var(--paper-dim); }
+
+  /* INQUIRIES */
+  table{ width:100%; border-collapse:collapse; background:var(--ink-2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  th{ text-align:left; padding:12px 16px; font-family:'Space Mono', monospace; font-size:10.5px; text-transform:uppercase; color:var(--paper-dim); border-bottom:1px solid var(--border); letter-spacing:0.04em; }
+  td{ padding:13px 16px; border-bottom:1px solid var(--border); font-size:13.5px; }
+  tr:last-child td{ border-bottom:none; }
+  .inq-status{ font-size:10.5px; font-weight:700; text-transform:uppercase; padding:4px 10px; border-radius:20px; }
+  .inq-status.new{ background:rgba(43,92,232,0.15); color:#7ba3ff; }
+  .inq-status.contacted{ background:rgba(34,197,94,0.15); color:var(--green); }
+  .inq-status.in_review{ background:rgba(217,119,6,0.15); color:var(--amber); }
+  .inq-status.accepted{ background:rgba(34,197,94,0.15); color:var(--green); }
+  .inq-status.denied{ background:rgba(239,68,68,0.15); color:#f87171; }
+  .status-select{
+    background:var(--ink); border:1px solid var(--border); color:var(--paper); font-size:11.5px;
+    font-weight:700; padding:5px 8px; border-radius:6px; font-family:'Archivo', sans-serif; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo"><div class="m">ML8 Portal</div><div class="sub">CLIENT DASHBOARD</div></div>
+    <div class="login-box">
+      <h2>Sign in</h2>
+      <div class="sub-text">One link, one login, for everything on your site.</div>
+      <div class="field"><label>Email</label><input type="email" value="team@ml8events.com"></div>
+      <div class="field"><label>Password</label><input type="password" value="••••••••••"></div>
+      <button class="btn btn-blue" onclick="login()">Sign In</button>
+    </div>
+    <div class="login-footnote">Managed by KW Productions</div>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div id="portalScreen">
+  <div class="top-bar">
+    <div class="brand"><div class="mark">M</div><div class="name">ML8 Portal</div></div>
+    <div class="top-tabs">
+      <button class="active" data-tab="overview">Requests</button>
+      <button data-tab="analytics">Analytics</button>
+      <button data-tab="inquiries">Inquiries</button>
+      <button data-tab="applications">Applications</button>
+    </div>
+    <div class="user-chip"><div class="av">M</div> ML8 Team <span class="logout-link" onclick="logout()">Log out</span></div>
+  </div>
+
+  <div class="portal-body">
+
+    <!-- OVERVIEW -->
+    <div class="tab-panel active" id="tab-overview">
+      <div class="page-title">Submit a Request</div>
+      <div class="page-sub">Describe any change or update you need for the site. We review it, then publish it, no code required on your end.</div>
+
+      <div class="quick-edit">
+        <div class="lbl">Your Name</div>
+        <input type="text" id="requesterName" placeholder="Who's submitting this request?" style="width:100%; padding:13px 16px; border-radius:6px; border:1px solid var(--border); background:var(--ink); color:var(--paper); font-family:'Archivo', sans-serif; font-size:14px; margin-bottom:14px;">
+
+        <div class="lbl">Request a Change</div>
+        <div class="quick-edit-row">
+          <input type="text" id="quickEditInput" placeholder='e.g. "Update the D3 Showcase flyer with the attached image"'>
+          <input type="file" id="fileUpload" style="display:none;" onchange="handleFileSelect()">
+          <button type="button" onclick="document.getElementById('fileUpload').click()" style="background:var(--ink-3); flex-shrink:0;">📎 Upload File</button>
+          <button onclick="submitRequest()">Submit</button>
+        </div>
+        <div class="hint" id="fileHint">Attach imagery for event updates, flyers, or anything else that needs to go along with your request.</div>
+        <div class="hint">Requests are reviewed by KW Productions before going live, usually within 2 business days.</div>
+      </div>
+
+      <div class="page-title" style="font-size:16px;">Recent Requests</div>
+      <div class="req-list" id="reqList"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="tab-panel" id="tab-analytics">
+      <div class="page-title">Analytics</div>
+      <div class="page-sub">Track your site's performance at a glance, or compare two specific periods.</div>
+
+      <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+        <div class="view-toggle" id="modeToggle">
+          <button class="active" data-mode="single">Single Period</button>
+          <button data-mode="compare">Compare Months</button>
+        </div>
+        <div class="view-toggle" id="periodToggle">
+          <button class="active" data-period="day">Day</button>
+          <button data-period="week">Week</button>
+          <button data-period="month">Month</button>
+        </div>
+        <select id="monthSelect" class="compare-select" style="display:none;"></select>
+      </div>
+
+      <!-- COMPARE MODE CONTROLS -->
+      <div id="compareControls" style="display:none; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+        <select id="compareA" class="compare-select"></select>
+        <span style="color:var(--paper-dim); font-family:'Space Mono', monospace; font-size:12px;">VS</span>
+        <select id="compareB" class="compare-select"></select>
+      </div>
+
+      <!-- SINGLE PERIOD VIEW -->
+      <div id="singleView">
+        <div class="metric-grid">
+          <div class="metric"><div class="k">Total Visitors</div><div class="v" id="mVisitors">-</div><div class="d up" id="mVisitorsDelta"></div></div>
+          <div class="metric"><div class="k">Top Traffic Source</div><div class="v" id="mSource" style="font-size:16px;">-</div></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;">
+          <div class="top-pages">
+            <div style="font-size:13px; font-weight:700; margin-bottom:14px; text-transform:uppercase; letter-spacing:0.04em; color:var(--paper-dim);">Top Pages</div>
+            <div id="topPagesList"></div>
+          </div>
+
+          <div class="top-pages">
+            <div style="font-size:13px; font-weight:700; margin-bottom:14px; text-transform:uppercase; letter-spacing:0.04em; color:var(--paper-dim);">Visitors by State</div>
+            <div id="stateList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARE VIEW -->
+      <div id="compareView" style="display:none;">
+        <div class="metric-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="metric"><div class="k" id="cLabelA">-</div><div class="v" id="cVisitorsA">-</div><div class="d" id="cSourceA" style="color:var(--paper-dim); font-family:'Archivo',sans-serif; font-weight:600; font-size:13px; margin-top:6px;"></div></div>
+          <div class="metric"><div class="k" id="cLabelB">-</div><div class="v" id="cVisitorsB">-</div><div class="d" id="cSourceB" style="color:var(--paper-dim); font-family:'Archivo',sans-serif; font-weight:600; font-size:13px; margin-top:6px;"></div></div>
+          <div class="metric" style="background:var(--ink-3);"><div class="k">Change</div><div class="v" id="cDelta" style="font-size:22px;">-</div></div>
+        </div>
+
+        <div class="top-pages" style="margin-top:16px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:14px; text-transform:uppercase; letter-spacing:0.04em; color:var(--paper-dim);">Top Pages Comparison</div>
+          <div id="comparePagesList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INQUIRIES -->
+    <div class="tab-panel" id="tab-inquiries">
+      <div class="page-title">Inquiries</div>
+      <div class="page-sub">Contact form submissions that don't route through a registration platform.</div>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Event Interest</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="inqBody"></tbody>
+      </table>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div class="tab-panel" id="tab-applications">
+      <div class="page-title">Applications</div>
+      <div class="page-sub">Every application submitted through an event's Apply Now form, filterable by event.</div>
+
+      <div style="display:flex; gap:10px; margin-bottom:18px; align-items:center; flex-wrap:wrap;">
+        <select id="appEventFilter" class="compare-select"></select>
+        <span style="font-size:12px; color:var(--paper-dim);" id="appCount"></span>
+        <button type="button" onclick="downloadCSV()" style="margin-left:auto; background:var(--ink-3); color:#fff; border:1px solid var(--border); border-radius:6px; padding:9px 16px; font-family:'Archivo', sans-serif; font-weight:700; font-size:12.5px; cursor:pointer;">⬇ Download CSV</button>
+      </div>
+
+      <table>
+        <thead><tr><th>Name</th><th>Event</th><th>Grad Class</th><th>High School</th><th>Contact</th><th>Highlight Reel</th><th>Submitted</th><th>Status</th><th>Status Updated</th></tr></thead>
+        <tbody id="appBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function login(){
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('portalScreen').style.display = 'block';
+  }
+  function logout(){
+    document.getElementById('portalScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+  // Analytics data
+  const STATE_PCT = [ ['Florida', 35], ['New York', 21], ['Maryland', 13], ['All other states', 31] ];
+  function statesFor(total){ return STATE_PCT.map(([name, pct]) => [name, Math.round(total * pct / 100), pct]); }
+
+  const analyticsData = {
+    day: {
+      visitors: 148, delta: '↑ 9% vs yesterday', source: 'Instagram',
+      pages: [ ['/events', 62], ['/', 44], ['/contact', 21] ],
+      states: statesFor(148)
+    },
+    week: {
+      visitors: 890, delta: '↑ 15% vs last week', source: 'Instagram',
+      pages: [ ['/events', 380], ['/', 260], ['/contact', 140] ],
+      states: statesFor(890)
+    }
+  };
+
+  // Named months, oldest to newest, shared by the Month dropdown and Compare mode
+  const namedMonths = {
+    'February 2026': { visitors: 1180, source: 'Instagram', pages: [ ['/events', 490], ['/', 380], ['/contact', 210] ] },
+    'March 2026':    { visitors: 1640, source: 'Instagram', pages: [ ['/events', 720], ['/', 510], ['/contact', 260] ] },
+    'April 2026':    { visitors: 2210, source: 'Instagram', pages: [ ['/events', 980], ['/', 690], ['/contact', 340] ] },
+    'May 2026':      { visitors: 2650, source: 'Google Search', pages: [ ['/events', 1180], ['/', 820], ['/contact', 410] ] },
+    'June 2026':     { visitors: 3240, source: 'Instagram', pages: [ ['/events', 1410], ['/', 980], ['/contact', 510] ] },
+  };
+  const monthOrder = Object.keys(namedMonths);
+  monthOrder.forEach((m, i) => {
+    namedMonths[m].states = statesFor(namedMonths[m].visitors);
+    const prev = i > 0 ? namedMonths[monthOrder[i-1]].visitors : null;
+    namedMonths[m].delta = prev
+      ? (namedMonths[m].visitors >= prev ? '↑ ' : '↓ ') + Math.abs(Math.round((namedMonths[m].visitors - prev) / prev * 100)) + '% vs previous month'
+      : 'First tracked month';
+  });
+
+  const lastThirtyDays = { visitors: 3240, delta: '↑ 22% vs previous 30 days', source: 'Instagram',
+    pages: [ ['/events', 1410], ['/', 980], ['/contact', 510] ], states: statesFor(3240) };
+
+  function renderAnalytics(data){
+    document.getElementById('mVisitors').textContent = data.visitors.toLocaleString();
+    document.getElementById('mVisitorsDelta').textContent = data.delta;
+    document.getElementById('mSource').textContent = data.source;
+
+    document.getElementById('topPagesList').innerHTML = data.pages.map(p =>
+      `<div class="tp-row"><span class="path">${p[0]}</span><span>${p[1].toLocaleString()} views</span></div>`
+    ).join('');
+
+    document.getElementById('stateList').innerHTML = data.states.map((s, i) => `
+      <div class="tp-row" style="flex-direction:column; align-items:stretch; gap:6px; ${i===0?'border-top:none; padding-top:0;':''} ${i===data.states.length-1?'border-bottom:none;':''}">
+        <div style="display:flex; justify-content:space-between; font-size:12.5px;"><span>${s[0]}</span><span style="color:var(--paper-dim);">${s[1].toLocaleString()} (${s[2]}%)</span></div>
+        <div style="background:var(--ink); border-radius:3px; height:6px;"><div style="width:${s[2]}%; background:var(--blue); height:100%; border-radius:3px;"></div></div>
+      </div>`).join('');
+  }
+
+  const monthSelect = document.getElementById('monthSelect');
+  monthSelect.innerHTML = '<option value="Last 30 Days">Last 30 Days</option>' +
+    [...monthOrder].reverse().map(m => `<option value="${m}">${m}</option>`).join('');
+
+  function currentMonthChoice(){
+    return monthSelect.value === 'Last 30 Days' ? lastThirtyDays : namedMonths[monthSelect.value];
+  }
+
+  monthSelect.addEventListener('change', () => renderAnalytics(currentMonthChoice()));
+
+  document.querySelectorAll('#periodToggle button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#periodToggle button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const period = btn.dataset.period;
+      monthSelect.style.display = period === 'month' ? 'inline-block' : 'none';
+      if(period === 'month'){
+        renderAnalytics(currentMonthChoice());
+      } else {
+        renderAnalytics(analyticsData[period]);
+      }
+    });
+  });
+
+  renderAnalytics(analyticsData.day);
+
+  // Compare mode reuses the same namedMonths dataset defined above
+  const selA = document.getElementById('compareA');
+  const selB = document.getElementById('compareB');
+  monthOrder.forEach(m => {
+    selA.innerHTML += `<option value="${m}">${m}</option>`;
+    selB.innerHTML += `<option value="${m}">${m}</option>`;
+  });
+  selB.value = 'June 2026';
+  selA.value = 'February 2026';
+
+  function renderCompare(){
+    const a = namedMonths[selA.value];
+    const b = namedMonths[selB.value];
+    const pctChange = (((b.visitors - a.visitors) / a.visitors) * 100).toFixed(0);
+
+    document.getElementById('cLabelA').textContent = selA.value;
+    document.getElementById('cVisitorsA').textContent = a.visitors.toLocaleString();
+    document.getElementById('cSourceA').textContent = 'Top source: ' + a.source;
+
+    document.getElementById('cLabelB').textContent = selB.value;
+    document.getElementById('cVisitorsB').textContent = b.visitors.toLocaleString();
+    document.getElementById('cSourceB').textContent = 'Top source: ' + b.source;
+
+    const deltaEl = document.getElementById('cDelta');
+    deltaEl.textContent = (pctChange >= 0 ? '↑ ' : '↓ ') + Math.abs(pctChange) + '%';
+    deltaEl.style.color = pctChange >= 0 ? '#22c55e' : '#f87171';
+
+    const allPaths = [...new Set([...a.pages.map(p=>p[0]), ...b.pages.map(p=>p[0])])];
+    document.getElementById('comparePagesList').innerHTML = allPaths.map(path => {
+      const av = (a.pages.find(p => p[0] === path) || [null,0])[1];
+      const bv = (b.pages.find(p => p[0] === path) || [null,0])[1];
+      return `<div class="tp-row"><span class="path">${path}</span><span>${av.toLocaleString()} → ${bv.toLocaleString()}</span></div>`;
+    }).join('');
+  }
+
+  document.getElementById('modeToggle').querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('modeToggle').querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const isCompare = btn.dataset.mode === 'compare';
+      document.getElementById('periodToggle').style.display = isCompare ? 'none' : 'inline-flex';
+      document.getElementById('compareControls').style.display = isCompare ? 'flex' : 'none';
+      document.getElementById('singleView').style.display = isCompare ? 'none' : 'block';
+      document.getElementById('compareView').style.display = isCompare ? 'block' : 'none';
+      if(isCompare) renderCompare();
+    });
+  });
+
+  selA.addEventListener('change', renderCompare);
+  selB.addEventListener('change', renderCompare);
+
+  document.querySelectorAll('.top-tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.top-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Request queue
+  let requests = [
+    { by:'Nick', txt:'Change the homepage headline to "Welcome to ML8 Events"', file:null, status:'live', meta:'Submitted Jul 20 · Published Jul 21' },
+    { by:'Sydney', txt:'Update the D3 Showcase date to December 12, 2026', file:null, status:'progress', meta:'Submitted Jul 25 · In review' },
+    { by:'Nick', txt:'Fix the broken link on the Contact page', file:null, status:'pending', meta:'Submitted Jul 27 · Awaiting review' },
+  ];
+  function renderRequests(){
+    document.getElementById('reqList').innerHTML = requests.map(r => `
+      <div class="req-row">
+        <div>
+          <div class="txt">${r.txt}${r.file ? ` <span style="color:var(--paper-dim); font-size:12px;">📎 ${r.file}</span>` : ''}</div>
+          <div class="meta">${r.by ? `Submitted by ${r.by} · ` : ''}${r.meta}</div>
+        </div>
+        <span class="status-pill ${r.status}">${r.status === 'live' ? 'Published' : r.status === 'progress' ? 'In Progress' : 'Pending Review'}</span>
+      </div>`).join('');
+  }
+  renderRequests();
+
+  let selectedFile = null;
+  function handleFileSelect(){
+    const input = document.getElementById('fileUpload');
+    selectedFile = input.files.length ? input.files[0].name : null;
+    document.getElementById('fileHint').textContent = selectedFile
+      ? `📎 Attached: ${selectedFile}`
+      : 'Attach imagery for event updates, flyers, or anything else that needs to go along with your request.';
+  }
+
+  function submitRequest(){
+    const val = document.getElementById('quickEditInput').value.trim();
+    const by = document.getElementById('requesterName').value.trim();
+    if(!val) return;
+    requests.unshift({ by: by || 'Unknown', txt:val, file:selectedFile, status:'pending', meta:'Submitted just now · Awaiting review' });
+    document.getElementById('quickEditInput').value = '';
+    document.getElementById('requesterName').value = '';
+    document.getElementById('fileUpload').value = '';
+    selectedFile = null;
+    document.getElementById('fileHint').textContent = 'Attach imagery for event updates, flyers, or anything else that needs to go along with your request.';
+    renderRequests();
+  }
+
+  // Inquiries
+  const inquiries = [
+    { name:'Jamie Rivera', email:'jamie.r@email.com', event:'ML8 D3 Showcase', date:'Jul 26', status:'new' },
+    { name:'Alex Kim', email:'akim@email.com', event:'Five-Star Recruiting Experience', date:'Jul 24', status:'contacted' },
+    { name:'Morgan Lee', email:'mlee@email.com', event:'General Inquiry', date:'Jul 22', status:'new' },
+  ];
+  document.getElementById('inqBody').innerHTML = inquiries.map(i => `
+    <tr><td>${i.name}</td><td>${i.email}</td><td>${i.event}</td><td>${i.date}</td>
+    <td><span class="inq-status ${i.status}">${i.status === 'new' ? 'New' : 'Contacted'}</span></td></tr>
+  `).join('');
+
+  // Applications
+  // New submissions default to status: 'new'. statusUpdated starts equal to the submission date
+  // and only changes when someone actively updates the status below.
+  const applications = [
+    { id:1, name:'Tyler Mendes', event:'ML8 D3 Showcase', gradClass:'2027', school:'Coral Reef Senior High', email:'tmendes@email.com', phone:'(305) 555-0142', reel:'https://youtube.com/watch?v=abc123', date:'Aug 1', status:'new', statusUpdated:'Aug 1' },
+    { id:2, name:'Jordan Alvarez', event:'ML8 D3 Showcase', gradClass:'2028', school:'Killian High School', email:'j.alvarez@email.com', phone:'(305) 555-0198', reel:'', date:'Jul 31', status:'in_review', statusUpdated:'Aug 2' },
+    { id:3, name:'Casey Nguyen', event:'Five-Star Recruiting Experience', gradClass:'2027', school:'Palmetto Senior High', email:'cnguyen@email.com', phone:'(786) 555-0110', reel:'https://youtube.com/watch?v=def456', date:'Jul 29', status:'new', statusUpdated:'Jul 29' },
+    { id:4, name:'Brooke Sanders', event:'Main Stage', gradClass:'2029', school:'Miami Country Day', email:'bsanders@email.com', phone:'(954) 555-0177', reel:'https://youtube.com/watch?v=ghi789', date:'Jul 27', status:'accepted', statusUpdated:'Jul 30' },
+    { id:5, name:'Devon Wright', event:'High School Summer National Championship', gradClass:'2028', school:'Gulliver Prep', email:'dwright@email.com', phone:'(305) 555-0163', reel:'', date:'Jul 25', status:'denied', statusUpdated:'Jul 28' },
+    { id:6, name:'Sam Torres', event:'ML8 D3 Showcase', gradClass:'2029', school:'Belen Jesuit', email:'storres@email.com', phone:'(305) 555-0129', reel:'https://youtube.com/watch?v=jkl012', date:'Jul 24', status:'new', statusUpdated:'Jul 24' },
+  ];
+
+  const appEventFilter = document.getElementById('appEventFilter');
+  const eventNames = ['All Events', ...new Set(applications.map(a => a.event))];
+  appEventFilter.innerHTML = eventNames.map(e => `<option value="${e}">${e}</option>`).join('');
+
+  const STATUS_LABELS = { new:'New', in_review:'In Review', accepted:'Accepted', denied:'Denied' };
+
+  function todayLabel(){
+    return new Date().toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  }
+
+  function updateStatus(id, newStatus){
+    const app = applications.find(a => a.id === id);
+    if(!app || app.status === newStatus) return;
+    app.status = newStatus;
+    app.statusUpdated = todayLabel();
+    renderApplications();
+  }
+
+  function renderApplications(){
+    const selected = appEventFilter.value;
+    const filtered = selected === 'All Events' ? applications : applications.filter(a => a.event === selected);
+
+    document.getElementById('appCount').textContent = `${filtered.length} application${filtered.length !== 1 ? 's' : ''}`;
+
+    document.getElementById('appBody').innerHTML = filtered.map(a => `
+      <tr>
+        <td>${a.name}</td>
+        <td>${a.event}</td>
+        <td>${a.gradClass}</td>
+        <td>${a.school}</td>
+        <td style="font-size:12px; color:var(--paper-dim);">${a.email}<br>${a.phone}</td>
+        <td>${a.reel ? `<a href="${a.reel}" style="color:var(--blue);" target="_blank">View Reel</a>` : '<span style="color:var(--paper-dim);">Not provided</span>'}</td>
+        <td>${a.date}</td>
+        <td>
+          <span class="inq-status ${a.status}" style="margin-bottom:4px; display:inline-block;">${STATUS_LABELS[a.status]}</span><br>
+          <select class="status-select" onchange="updateStatus(${a.id}, this.value)">
+            <option value="new" ${a.status==='new'?'selected':''}>New</option>
+            <option value="in_review" ${a.status==='in_review'?'selected':''}>In Review</option>
+            <option value="accepted" ${a.status==='accepted'?'selected':''}>Accepted</option>
+            <option value="denied" ${a.status==='denied'?'selected':''}>Denied</option>
+          </select>
+        </td>
+        <td style="font-size:12px; color:var(--paper-dim);">${a.statusUpdated}</td>
+      </tr>`).join('');
+  }
+
+  appEventFilter.addEventListener('change', renderApplications);
+  renderApplications();
+
+  function downloadCSV(){
+    const selected = appEventFilter.value;
+    const rows = selected === 'All Events' ? applications : applications.filter(a => a.event === selected);
+
+    const headers = ['Name','Event','Grad Class','High School','Email','Phone','Highlight Reel','Submitted','Status','Status Updated'];
+    const csvRows = [headers.join(',')];
+    rows.forEach(a => {
+      const line = [
+        a.name, a.event, a.gradClass, a.school, a.email, a.phone,
+        a.reel || 'Not provided', a.date, STATUS_LABELS[a.status], a.statusUpdated
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      csvRows.push(line);
+    });
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const filenameSuffix = selected === 'All Events' ? 'all-events' : selected.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    link.download = `ml8-applications-${filenameSuffix}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
